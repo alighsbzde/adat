@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<title>عادت‌های من</title>
+<meta name="claude:search" content="A Persian (Farsi) habit tracker with the Gregorian calendar and Persian month names. A person adds daily habits with a monthly goal, ticks them each day, fills a colour-coded month grid, and sees weekly rings, a daily progress chart, streaks and goal bars. Right-to-left, lavender with blue, green, pink and amber weeks. Also known as: habit tracker, daily checklist, streak app.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="عادت‌های من">
+<meta name="theme-color" content="#d9d0ef" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#3a2d5c" media="(prefers-color-scheme:dark)">
+<style>@font-face{font-family:Vazirmatn;src:url(vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}</style>
+<script>self.APP=true;navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17121f);--ink:light-dark(#241a3a,#f1ecfa);--soft:light-dark(#655a7c,#b3a8c8);--line:light-dark(#ddd6ea,#3a3049);--lav:light-dark(#d9d0ef,#3a2d5c);--pur:light-dark(#54379c,#b9a2f5);--onpur:light-dark(#fff,#1c1230);
+--w0:light-dark(#2f7fd0,#6db1f2);--w1:light-dark(#3f8f3c,#83cc7e);--w2:light-dark(#c2487b,#f08db4);--w3:light-dark(#b87400,#f0b74d);--w4:light-dark(#83754a,#c7b98c);
+--b0:light-dark(#dcebfa,#1b2c40);--b1:light-dark(#dff1dc,#1d3220);--b2:light-dark(#fae0ea,#3b1f2c);--b3:light-dark(#fdeccb,#3a2c12);--b4:light-dark(#ece7d6,#2e2a1e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Vazirmatn,Tahoma,sans-serif;overflow-x:clip;padding-bottom:96px}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--pur);outline-offset:2px}
+h1,h2{margin:0;line-height:1.3;font-weight:800}h1{font-size:32px}h2{font-size:20px;margin-bottom:12px}
+.w{max-width:920px;margin:auto;padding-inline:16px}
+header{background:var(--lav);padding-block:calc(20px + env(safe-area-inset-top)) 16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px}.top p{margin:4px 0 0}
+.nav{display:flex;gap:4px;align-items:center}.nav button,.ic{width:44px;border-radius:12px;font-size:24px;line-height:1}.nav button:disabled{opacity:.3}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:16px}
+.days button{border-radius:14px;padding:6px 0;line-height:1.45;font-size:14px}.days b{display:block;font-size:18px}
+.days i{display:block;height:5px;margin:4px 8px 0;border-radius:9px;background:color-mix(in srgb,var(--ink) 16%,transparent);overflow:hidden}.days i:before{content:"";display:block;height:100%;width:var(--p);background:var(--pur)}
+.days [aria-pressed=true]{background:var(--bg)}.days :disabled{opacity:.4;cursor:default}
+.ring{flex:none}.ring text{font-weight:800;fill:var(--ink)}
+main{padding-top:20px}
+.hab{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.tick{flex:1;display:flex;align-items:center;gap:14px;text-align:start;padding:12px 0;min-height:68px}
+.tick b{display:block;font-weight:600;font-size:17px;overflow-wrap:anywhere}.tick small{font-size:14px;color:var(--soft)}
+.box{flex:none;width:34px;height:34px;border-radius:10px;border:2px solid var(--c);display:grid;place-items:center}
+.box svg{width:22px;opacity:0}[aria-pressed=true] .box{background:var(--c)}[aria-pressed=true] .box svg{opacity:1}
+.box svg path,.cell svg path{fill:none;stroke:var(--bg);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.pri{background:var(--pur);color:var(--onpur);border-radius:14px;padding:10px 20px;font-weight:600}
+.sec{border:1.5px solid var(--line);border-radius:14px;padding:8px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+.scroll{overflow-x:auto;margin-inline:-16px;padding-inline:0 16px}
+table{border-collapse:collapse}th{font-weight:600}
+#grid td,#grid th{padding:0;text-align:center;font-size:13px}
+#grid .name{position:sticky;inset-inline-start:0;background:var(--bg);width:128px;min-width:128px;max-width:128px;text-align:start;padding:4px 16px 4px 8px;font-size:14px;line-height:1.35;overflow-wrap:anywhere;z-index:1;border-bottom:1px solid var(--line)}
+.wk{height:34px}.cell{width:38px;height:44px;display:grid;place-items:center;padding:0}
+.cell span{width:26px;height:26px;border-radius:7px;border:1.5px solid var(--c);display:grid;place-items:center}.cell svg{width:18px;opacity:0}
+.cell[aria-pressed=true] span{background:var(--c)}.cell[aria-pressed=true] svg{opacity:1}.cell:disabled{cursor:default}.cell:disabled span{opacity:.3}
+.now{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:3px;font-weight:800}
+section{margin-bottom:36px}
+.rings{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;text-align:center;font-size:14px}.rings svg{width:100%;max-width:96px;height:auto}
+.bar{padding:12px 0;border-bottom:1px solid var(--line)}.bar div{display:flex;justify-content:space-between;gap:12px}.bar b{font-weight:600;overflow-wrap:anywhere}.bar span{white-space:nowrap}
+.bar i{display:block;height:14px;border-radius:5px;background:var(--lav);margin:6px 0;overflow:hidden}.bar i:before{content:"";display:block;height:100%;width:var(--p);background:var(--pur)}
+.bar small{font-size:14px;color:var(--soft)}
+#chart{display:block;width:100%;height:170px;direction:ltr}#chart text{fill:var(--soft);font-size:13px}
+textarea,.f{width:100%;border:1.5px solid var(--line);border-radius:14px;background:transparent;padding:10px 14px;font-size:16px}
+.tabs{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:6px 16px max(6px,env(safe-area-inset-bottom));z-index:5}
+.tabs div{max-width:520px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tabs button{border-radius:12px;min-height:48px;color:var(--soft)}.tabs [aria-current=page]{background:var(--lav);color:var(--ink);font-weight:800}
+dialog{border:0;border-radius:22px;padding:22px;background:var(--bg);color:var(--ink);width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:#0008}
+dialog label{display:block;margin-bottom:14px}.row{display:flex;gap:8px;flex-wrap:wrap}.row .pri{flex:1}
+.del{color:light-dark(#b3203f,#ff91a5)}
+#msg{margin:12px 0 0;font-size:14px}
+#toast{position:fixed;inset:auto 16px 84px;max-width:420px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:4px 16px;display:flex;justify-content:space-between;align-items:center;z-index:6}#toast button{font-weight:800}
+.mut{color:var(--soft)}
+</style></head><body>
+<header><div class="w">
+<div class="top"><div><h1 id="ttl">عادت‌های من</h1><p id="sub"></p>
+<div class="nav" id="nav" hidden><button id="prev" aria-label="ماه قبل">‹</button><button id="next" aria-label="ماه بعد">›</button></div></div><div id="big"></div></div>
+<div class="days" id="days"></div><p id="msg" role="status" hidden></p></div></header>
+<main class="w">
+<p id="load">در حال آوردن عادت‌هات…</p>
+<section id="empty" hidden><h2>از چی شروع کنیم؟</h2><p>روی هر کدوم بزن تا اضافه بشه، یا عادت خودت رو بنویس.</p></section>
+<div id="v-day" hidden><div id="list"></div></div>
+<div class="chips" id="chips" hidden></div>
+<button class="pri" id="add" hidden>عادت تازه</button>
+<div id="v-month" hidden><section><div class="scroll" id="gs"><table id="grid"></table></div></section>
+<section><h2><label for="note">یادداشت این ماه</label></h2><textarea id="note" rows="4" maxlength="4000" placeholder="هدف‌ها، ایده‌ها، هرچی خواستی"></textarea></section></div>
+<div id="v-prog" hidden><section><h2>پیشرفت روزانه</h2><svg id="chart" role="img" aria-label="نمودار درصد انجام عادت‌ها در هر روز ماه"></svg></section>
+<section><h2>پیشرفت هفتگی</h2><div class="rings" id="rings"></div></section>
+<section><h2>هر عادت تا هدفش</h2><div id="bars"></div></section></div>
+<section id="bk" hidden><h2>پشتیبان</h2><p class="mut">همه‌ی عادت‌ها و تیک‌ها رو به‌صورت متن کپی کن و جایی مثل Notes نگه دار.</p><div class="row"><button class="sec" id="exp">کپی پشتیبان</button><button class="sec" id="imp">برگردوندن پشتیبان</button></div></section>
+</main>
+<nav class="tabs"><div><button data-tab="day">امروز</button><button data-tab="month">ماه</button><button data-tab="prog">پیشرفت</button></div></nav>
+<dialog id="dlg"><form id="frm"><h2 id="dt">عادت تازه</h2>
+<label>اسم عادت<input class="f" id="hn" maxlength="60" required autocomplete="off" placeholder="مثلاً ۸ لیوان آب"></label>
+<label>هدف: چند روز در ماه؟<input class="f" id="hg" type="number" min="1" max="31" inputmode="numeric" required></label>
+<div class="row"><button class="pri">ذخیره</button><button type="button" class="sec" id="cancel">بی‌خیال</button></div>
+<div class="row" id="more" style="margin-top:12px"><button type="button" class="sec" id="up">ببر بالا</button><button type="button" class="sec" id="down">ببر پایین</button><button type="button" class="sec del" id="del">حذف</button></div></form></dialog>
+<dialog id="idlg"><form id="ifrm"><h2>برگردوندن پشتیبان</h2><label>متن پشتیبان رو اینجا بچسبون<textarea id="itx" rows="5" required dir="ltr"></textarea></label><p id="ierr" class="del" role="alert" hidden>این متن پشتیبان درست نیست. دوباره کامل کپی‌ش کن.</p><div class="row"><button class="pri">برگردون</button><button type="button" class="sec" id="icancel">بی‌خیال</button></div></form></dialog>
+<div id="toast" hidden><span></span><button id="undo">برگردون</button></div>
+<script>
+{
+const $=i=>document.getElementById(i),fa=n=>Number(n).toLocaleString('fa-IR',{useGrouping:false}),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const MN='ژانویه فوریه مارس آوریل مه ژوئن ژوئیه اوت سپتامبر اکتبر نوامبر دسامبر'.split(' '),WD=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'],WS=['ی','د','س','چ','پ','ج','ش'],WN=['هفته اول','هفته دوم','هفته سوم','هفته چهارم','آخر ماه'];
+const PRE=[['خوردن ۸ لیوان آب',31],['۳۰ دقیقه ورزش',25],['۸ ساعت خواب',21],['پیاده‌روی',15],['۱۵ دقیقه مدیتیشن',26],['پختن غذا',28],['خوندن ۵ صفحه کتاب',21],['مرتب کردن تخت',31],['خوابیدن قبل از نیمه‌شب',28]];
+const CK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5 9-11"/></svg>';
+// dates: local noon, Gregorian. The first version filed ticks and notes by Jalali month (oldId); those are still read.
+const F=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric'});
+const J=d=>({y:d.getFullYear(),m:d.getMonth()+1,d:d.getDate()});
+const oldId=s=>{const o={};for(const p of F.formatToParts(from(s)))o[p.type]=parseInt(p.value);return'm-'+o.year+'-'+String(o.month).padStart(2,'0')};
+const plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const from=s=>{const[a,b,c]=s.split('-');return new Date(+a,b-1,+c,12)},today=()=>plus(new Date(),0);
+const first=d=>plus(d,1-J(d).d);
+const month=d=>{const s=first(d),j=J(s),days=[];for(let x=s;J(x).m===j.m;x=plus(x,1))days.push(iso(x));return{...j,id:'m-'+j.y+'-'+String(j.m).padStart(2,'0'),days}};
+const band=i=>Math.min(4,Math.floor(i/7));
+
+let D={},tab='day',sel=iso(today()),cur=iso(today()),ready=false,col=null,local=false,last=null,edit=null,gone=null,seen=iso(today());
+const pend={},busy={};
+const merge=(a,b)=>{const o={...a};for(const k in b)o[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])?merge(o[k]||{},b[k]):b[k];return o};
+const say=t=>{$('msg').textContent=t||'';$('msg').hidden=!t};
+const exists={};
+async function flush(id){
+  if(busy[id]||!pend[id])return;const p=pend[id];delete pend[id];busy[id]=p;
+  for(let k=0;;k++){
+    try{if(exists[id])await col.doc(id).update(p);else{await col.doc(id).set(p);exists[id]=true}say('');break}
+    catch(e){if(e.code==='unavailable'&&k<4){await new Promise(r=>setTimeout(r,800*2**k+Math.random()*500));continue}
+      say('آخرین تغییر ذخیره نشد. اینترنت رو چک کن و دوباره بزن.');delete busy[id];if(!pend[id]&&last)take(last);return}
+  }
+  delete busy[id];if(pend[id])flush(id);
+}
+function put(id,patch){
+  if(!ready)return;
+  D[id]=merge(D[id]||{},patch);
+  if(local){try{localStorage.setItem('habits',JSON.stringify(D))}catch{say('ذخیره‌سازی این مرورگر بسته‌ست.')}}
+  else{pend[id]=merge(pend[id]||{},patch);flush(id)}
+  draw();
+}
+function take(s){
+  last=s;const n={};
+  for(const d of s.docs){n[d.id]=d.data();exists[d.id]=true}
+  for(const o of[busy,pend])for(const id in o)n[id]=merge(n[id]||{},o[id]);
+  D=n;draw();
+}
+const habits=()=>Object.entries(D).filter(([k,v])=>k.startsWith('h-')&&!v.off).map(([id,v])=>({id,name:String(v.name||''),goal:+v.goal||30,o:+v.o||0})).sort((a,b)=>a.o-b.o);
+const mid=s=>{const j=J(from(s));return'm-'+j.y+'-'+String(j.m).padStart(2,'0')};
+const on=(h,s)=>!!(D[mid(s)]?.c?.[h]?.[s]??D[oldId(s)]?.c?.[h]?.[s]);
+const toggle=(h,s)=>{if(s<=iso(today()))put(mid(s),{c:{[h]:{[s]:!on(h,s)}}})};
+function streak(h){
+  const all=[];for(const k in D)if(k.startsWith('m-'))for(const s in D[k].c?.[h]||{})all.push(s);
+  const S=new Set(all.filter(s=>on(h,s)));let best=0;
+  for(const s of S)if(!S.has(iso(plus(from(s),-1)))){let n=0,d=from(s);while(S.has(iso(d))){n++;d=plus(d,1)}best=Math.max(best,n)}
+  let n=0,d=today();if(!S.has(iso(d)))d=plus(d,-1);while(S.has(iso(d))){n++;d=plus(d,-1)}
+  return{n,best};
+}
+const ring=(p,size,c='var(--pur)')=>{const r=42,L=2*Math.PI*r;return`<svg class="ring" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${fa(Math.round(p*100))} درصد"><circle cx="50" cy="50" r="${r}" fill="none" stroke="color-mix(in srgb,${c} 22%,transparent)" stroke-width="12"/>${p>0?`<circle cx="50" cy="50" r="${r}" fill="none" stroke="${c}" stroke-width="12" stroke-dasharray="${L*p} ${L}" transform="rotate(-90 50 50)"/>`:''}<text x="50" y="58" text-anchor="middle" font-size="23">${fa(Math.round(p*100))}٪</text></svg>`};
+const rate=(H,s)=>H.length?H.filter(h=>on(h.id,s)).length/H.length:0;
+
+function draw(){
+  const act=document.activeElement?.dataset?.k,H=habits(),T=iso(today()),M=month(from(cur));
+  document.querySelectorAll('[data-tab]').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  $('load').hidden=ready;const has=H.length>0,sd=from(sel),j=J(sd),day=tab==='day';
+  $('v-day').hidden=!(ready&&day);$('v-month').hidden=!(ready&&tab==='month'&&has);$('v-prog').hidden=!(ready&&tab==='prog'&&has);
+  $('empty').hidden=!ready||has;$('add').hidden=!ready||(has&&tab!=="day");$('bk').hidden=!ready||(has&&tab!=='prog');$('exp').hidden=!has;
+  $('nav').hidden=day;$('days').hidden=!day;
+  const done=H.filter(h=>on(h.id,sel)).length,cnt=h=>M.days.filter(s=>on(h.id,s)).length;
+  const goal=h=>Math.min(h.goal,M.days.length),tot=H.reduce((a,h)=>a+goal(h),0),got=H.reduce((a,h)=>a+Math.min(goal(h),cnt(h)),0);
+  $('ttl').textContent=day?(sel===T?'امروز':WD[sd.getDay()]):MN[M.m-1]+' '+fa(M.y);
+  $('sub').textContent=day?(sel===T?WD[sd.getDay()]+' ':'')+fa(j.d)+' '+MN[j.m-1]+(has?` · ${fa(done)} از ${fa(H.length)} انجام شد`:''):has?`${fa(got)} از ${fa(tot)} هدف این ماه`:'';
+  $('big').innerHTML=ring(day?rate(H,sel):tot?got/tot:0,112);
+  $('next').disabled=M.days.includes(T);
+  if(day){
+    // week starts on Saturday
+    const st=plus(sd,-((sd.getDay()+1)%7));
+    $('days').innerHTML=[0,1,2,3,4,5,6].map(i=>{const x=plus(st,i),s=iso(x);return`<button data-k="d${s}" data-day="${s}" aria-pressed="${s===sel}" aria-label="${WD[x.getDay()]} ${fa(J(x).d)}" ${s>T?'disabled':''}>${WS[x.getDay()]}<b>${fa(J(x).d)}</b><i style="--p:${rate(H,s)*100}%"></i></button>`}).join('');
+    $('list').innerHTML=H.map((h,i)=>{const k=streak(h.id);return`<div class="hab" style="--c:var(--w${i%4})"><button class="tick" data-k="t${h.id}" data-h="${esc(h.id)}" data-s="${sel}" aria-pressed="${on(h.id,sel)}"><span class="box">${CK}</span><span><b>${esc(h.name)}</b><small>${k.n>1?fa(k.n)+' روز پشت سر هم':k.n?'یه روز شروع شده':'هنوز شروع نشده'}</small></span></button><button class="ic" data-edit="${esc(h.id)}" aria-label="ویرایش ${esc(h.name)}">⋮</button></div>`}).join('')+(has?'<br>':'');
+  }
+  $('chips').hidden=!ready||has&&!day;
+  const left=PRE.map((p,i)=>[...p,i]).filter(p=>!H.some(h=>h.name===p[0]));
+  $('chips').innerHTML=has?'':left.map(p=>`<button class="sec" data-pre="${p[2]}">${p[0]}</button>`).join('')+'<button class="pri" data-pre="all">همه رو اضافه کن</button>';
+  if(tab==='month'&&has){
+    const bs=[...new Set(M.days.map((_,i)=>band(i)))];
+    $('grid').innerHTML=`<tr><th class="name">عادت</th>${bs.map(b=>`<th class="wk" colspan="${M.days.filter((_,i)=>band(i)===b).length}" style="background:var(--b${b});color:var(--w${b})">${WN[b]}</th>`).join('')}</tr><tr><th class="name mut">روز</th>${M.days.map((s,i)=>`<th style="background:var(--b${band(i)})" ${s===T?'class="now" id="nowc"':''}>${WS[from(s).getDay()]}<br>${fa(i+1)}</th>`).join('')}</tr>`+
+    H.map(h=>`<tr><th class="name" scope="row">${esc(h.name)}</th>${M.days.map((s,i)=>`<td style="background:var(--b${band(i)});--c:var(--w${band(i)})"><button class="cell" data-k="g${h.id}${s}" data-h="${esc(h.id)}" data-s="${s}" aria-pressed="${on(h.id,s)}" aria-label="${esc(h.name)}، ${fa(i+1)} ${MN[M.m-1]}" ${s>T?'disabled':''}><span>${CK}</span></button></td>`).join('')}</tr>`).join('');
+    if(document.activeElement!==$('note')&&!nt)$('note').value=D[M.id]?.note??D[oldId(M.days.at(-1))]?.note??'';
+  }
+  if(tab==='prog'&&has){
+    $('rings').innerHTML=WN.map((n,b)=>{const ds=M.days.filter((_,i)=>band(i)===b);return ds.length?`<div>${ring(ds.reduce((a,s)=>a+rate(H,s),0)/ds.length,96,`var(--w${b})`)}<br>${n}</div>`:''}).join('');
+    $('bars').innerHTML=H.map(h=>{const c=cnt(h),g=goal(h),k=streak(h.id);return`<div class="bar"><div><b>${esc(h.name)}</b><span>${fa(c)} از ${fa(g)} روز</span></div><i style="--p:${Math.min(100,c/g*100)}%"></i><small>استریک فعلی: ${fa(k.n)} · بهترین: ${fa(k.best)}</small></div>`}).join('');
+    chart();
+  }
+  if(act)document.querySelector(`[data-k="${CSS.escape(act)}"]`)?.focus({preventScroll:true});
+}
+function chart(){
+  const v=$('chart'),W=v.clientWidth;if(!W)return;const H=habits(),T=iso(today()),M=month(from(cur)),n=M.days.length,x=i=>W-10-i*(W-54)/(n-1),y=p=>138-p*120;
+  const P=M.days.filter(s=>s<=T).map((s,i)=>[x(i),y(rate(H,s))]),e=P.length-1;
+  v.innerHTML=[0,.5,1].map(p=>`<line x1="44" x2="${W-10}" y1="${y(p)}" y2="${y(p)}" stroke="var(--line)"/><text x="0" y="${y(p)+4}">${fa(p*100)}٪</text>`).join('')+
+  (e>=0?`<path d="M${P[0][0]} 138L${P.map(p=>p.join(' ')).join('L')}L${P[e][0]} 138Z" fill="var(--lav)"/><path d="M${P.map(p=>p.join(' ')).join('L')}" fill="none" stroke="var(--pur)" stroke-width="3" stroke-linejoin="round"/><circle cx="${P[e][0]}" cy="${P[e][1]}" r="5" fill="var(--pur)"/>`:'')+
+  [0,7,14,21,28].filter(i=>i<n).map(i=>`<text x="${x(i)}" y="160" text-anchor="middle">${fa(i+1)}</text>`).join('');
+}
+const ro=new ResizeObserver(()=>{if(tab==='prog'&&ready)chart()});ro.observe($('chart'));
+const nid=()=>'h-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const nextO=()=>Math.max(0,...habits().map(h=>h.o))+1;
+function show(id){edit=id;const h=habits().find(x=>x.id===id);$('dt').textContent=h?'ویرایش عادت':'عادت تازه';$('hn').value=h?h.name:'';$('hg').value=h?h.goal:30;$('more').hidden=!h;$('dlg').showModal()}
+let tt;function toast(t,id){gone=id;$('undo').hidden=!id;$('toast').firstChild.textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,7000)}
+let nt=0,nm='';const saveNote=()=>{if(!nt)return;clearTimeout(nt);nt=0;put(nm,{note:$('note').value})};
+$('note').addEventListener('input',()=>{clearTimeout(nt);nm=month(from(cur)).id;nt=setTimeout(saveNote,700)});
+$('note').addEventListener('blur',saveNote);
+const centre=()=>{const c=$('nowc');if(c&&tab==='month'){const g=$('gs').getBoundingClientRect(),r=c.getBoundingClientRect();$('gs').scrollBy({left:r.left-(g.left+(g.width-128)/2)})}};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.tab){saveNote();tab=d.tab;if(tab==='day')sel=iso(today());draw();scrollTo(0,0);centre()}
+  else if(d.day){sel=d.day;draw()}
+  else if(d.h)toggle(d.h,d.s);
+  else if(d.edit)show(d.edit);
+  else if(d.pre){(d.pre==='all'?PRE:[PRE[d.pre]]).forEach(p=>put(nid(),{name:p[0],goal:p[1],o:nextO()}))}
+  else if(b.id==='add')show(null);
+  else if(b.id==='exp'){saveNote();navigator.clipboard.writeText(JSON.stringify(D)).then(()=>toast('پشتیبان کپی شد'),()=>toast('کپی نشد. دوباره بزن.'))}
+  else if(b.id==='imp'){$('itx').value='';$('ierr').hidden=true;$('idlg').showModal()}
+  else if(b.id==='icancel')$('idlg').close();
+  else if(b.id==='cancel')$('dlg').close();
+  else if(b.id==='prev'||b.id==='next'){saveNote();const f=first(from(cur));cur=iso(b.id==='prev'?plus(f,-1):plus(f,31));if(cur>iso(today()))cur=iso(today());draw();centre()}
+  else if(b.id==='del'){const h=habits().find(x=>x.id===edit);$('dlg').close();if(h){put(edit,{off:true});toast('«'+h.name+'» حذف شد',edit)}}
+  else if(b.id==='undo'){put(gone,{off:false});$('toast').hidden=true}
+  else if(b.id==='up'||b.id==='down'){const H=habits(),i=H.findIndex(x=>x.id===edit),o=H[i+(b.id==='up'?-1:1)];if(o){const a=H[i].o;put(edit,{o:o.o});put(o.id,{o:a})}}
+});
+$('frm').addEventListener('submit',e=>{e.preventDefault();const name=$('hn').value.trim();if(!name)return;
+  const p={name,goal:Math.max(1,Math.min(31,+$('hg').value||30))};if(!edit)p.o=nextO();put(edit||nid(),p);$('dlg').close()});
+$('ifrm').addEventListener('submit',e=>{e.preventDefault();let o=null;try{o=JSON.parse($('itx').value)}catch{}
+  const ob=v=>v&&typeof v==='object'&&!Array.isArray(v);
+  const E=ob(o)?Object.entries(o).filter(([k,v])=>ob(v)&&(/^h-[a-z0-9]+$/.test(k)?typeof v.name==='string':/^m-\d{4}-\d\d$/.test(k)&&(v.c===undefined||ob(v.c)))):[];
+  if(!E.length){$('ierr').hidden=false;return}
+  E.forEach(([k,v])=>put(k,v));$('idlg').close();toast('پشتیبان برگشت')});
+// a page left open past midnight moves to the new day
+const roll=()=>{const t=iso(today());if(t!==seen){if(sel===seen)sel=t;if(cur===seen)cur=t;seen=t;draw()}};
+setInterval(roll,30000);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNote();else roll()});
+
+const hot=self.claude?.hot;
+const start=s=>{if(s?.tab){tab=s.tab;cur=s.cur}draw();centre()};
+if(hot?.snapshot)hot.snapshot(()=>({tab,cur}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+(async()=>{
+  const slow=setTimeout(()=>say('هنوز به حافظه وصل نشدم. اینترنت رو چک کن؛ خودش دوباره امتحان می‌کنه.'),10000);
+  let db=null,id=null;
+  try{db=await self.claude?.use?.('db');const u=db&&await self.claude.use('user');id=u&&await u.id()}catch{}
+  if(!db||!id){clearTimeout(slow);local=true;try{D=JSON.parse(localStorage.getItem('habits'))||{}}catch{}
+    ready=true;if(!self.APP)say('الان فقط روی همین دستگاه ذخیره می‌شه.');draw();centre();return}
+  col=db.collection('data/users/'+id);
+  col.onSnapshot(s=>{const f=!ready;if(!s.metadata.fromCache&&!ready){clearTimeout(slow);ready=true;say('')}take(s);if(f)centre()},
+    ()=>{clearTimeout(slow);ready=false;$('load').textContent='';say('ارتباط با حافظه قطع شد. صفحه رو ببند و دوباره باز کن.');draw()});
+})();
+}
+</script></body></html>
